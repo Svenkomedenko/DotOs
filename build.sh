@@ -49,8 +49,12 @@ for ed in "${EDITIONS[@]}"; do
 
   step "Building $(edition_name "${ed}") — this takes a long time (download + compression)"
   started=$(date +%s)
+  # live-build stamps the ISO with SOURCE_DATE_EPOCH (the time of lb config),
+  # so a timestamp test cannot tell a new ISO from an old one. Remove any
+  # leftover ISO first and take whatever ISO the build leaves behind.
+  rm -f "${WORK}"/*.iso
   ( cd "${WORK}" && lb build ) 2>&1 | tee "${WORK}/build.log"
-  iso="$(find "${WORK}" -maxdepth 1 -name '*.iso' -newer "${WORK}/config/package-lists" | head -n1)"
+  iso="$(find "${WORK}" -maxdepth 1 -name '*.iso' | head -n1)"
   [ -n "${iso}" ] && [ -s "${iso}" ] || die "no ISO produced for ${ed}; see ${WORK}/build.log"
 
   mv -f "${iso}" "${OUT_DIR}/${base}.iso"
